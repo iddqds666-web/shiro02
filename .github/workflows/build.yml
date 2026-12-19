@@ -11,7 +11,8 @@ jobs:
       - name: Install tools
         run: |
           apt-get update -qq && apt-get install -y -qq curl unzip
-          dkp-pacman -Sy --needed --noconfirm 3ds-dev
+          for i in 1 2 3; do dkp-pacman -Sy --needed --noconfirm 3ds-dev && break; sleep 10; done || true
+          ls "$DEVKITPRO/libctru/lib/libctru.a" "$DEVKITPRO/libctru/lib/libcitro2d.a" "$DEVKITPRO/libctru/lib/libcitro3d.a" || echo "WARNING: 3DS libraries not found"
           mkdir -p "$HOME/tools" && cd "$HOME/tools"
           curl -sSLO https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip
           unzip -oq makerom-v0.19.0-ubuntu_x86_64.zip
@@ -21,6 +22,7 @@ jobs:
           echo "$HOME/tools" >> "$GITHUB_PATH"
       - name: Build 3dsx and cia
         run: |
+          if [ -f main.c ]; then mkdir -p source && mv main.c source/main.c; fi
           make
           bannertool makebanner -i banner.png -a audio.wav -o banner.bnr
           bannertool makesmdh -s "shiro" -l "Chip, noise and ambient synth" -p "shiro" -i icon.png -r regionfree -o icon.icn
